@@ -7,6 +7,8 @@ confirmed level (assessed at SEED, recorded in `meta/risk-level`) selects the **
 baseline matrix rows continue to apply. These are **minimum** controls per level — a project
 MAY raise them, never relax them.
 
+Scoped exceptions to eligible controls follow [SDLC §7.2](../../../sdlc/sdlc.md#72-user-approved-control-exceptions), including explicit Human responsibility and replay evidence; record waived checks as waived, not passed. Core obligations and externally mandatory controls remain binding.
+
 **Legend:** **MUST** = required · **SHOULD** = strongly recommended, adopt-or-justify · **—** =
 not required at this level · a numeric cell is the threshold for that level.
 

@@ -4,6 +4,8 @@
 >
 > Everything in the baseline SDLC applies unless this document adds stricter requirements.
 >
+> Eligible control exceptions, including extension-added controls and their gate checks, follow [baseline SDLC §7.2](../sdlc/sdlc.md#72-user-approved-control-exceptions). Verify the exception rather than require the waived check to pass; all remaining requirements still apply. A waived check is not passing evidence of an approved data-quality/SLO threshold.
+>
 > This extension is for projects whose primary output is one or more **data pipelines** — code that ingests data from sources, transforms it, and serves it to downstream consumers (warehouses, lakes, marts, dashboards, ML feature stores, other pipelines). Pipeline correctness is measured by data quality dimensions (completeness, uniqueness, validity, consistency, timeliness, accuracy) and freshness SLAs against consumers, not by pass/fail unit tests alone.
 
 > Copyright © 2026 Ajai Peddapanga. Licensed under
