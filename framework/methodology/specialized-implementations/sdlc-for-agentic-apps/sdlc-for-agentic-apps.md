@@ -2,6 +2,8 @@
 
 > This document extends the baseline SDLC implementation at [../sdlc/sdlc.md](../sdlc/sdlc.md). Everything in the baseline SDLC applies unless this document adds stricter requirements.
 >
+> Eligible control exceptions, including extension-added controls and their gate checks, follow [baseline SDLC §7.2](../sdlc/sdlc.md#72-user-approved-control-exceptions). Verify the exception rather than require the waived check to pass; all remaining requirements still apply. A waived evaluation is not passing evidence of an approved quality/safety threshold.
+>
 > This extension is for projects with LLM-driven behavior that cannot be fully validated by deterministic unit/integration tests alone.
 >
 > Copyright © 2026 Ajai Peddapanga. Licensed under

@@ -327,7 +327,92 @@ class ProtocolContracts(unittest.TestCase):
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, record)
-        self.assertIn("defines nine additional `meta/*` entries", method)
+        self.assertIn("defines ten additional `meta/*` entries", method)
+
+    def test_control_exceptions_require_informed_human_approval_and_recording(self):
+        method = read(SDLC / "sdlc.md")
+        exceptions = subsection(method, "### 7.2 User-approved control exceptions")
+        for requirement in (
+            "without changing its risk level or authoring configuration",
+            "current result (failed, unrun or unmet)",
+            "compensating measure or explicit absence of one",
+            "accept full responsibility",
+            "before proceeding",
+            "general \"continue\"",
+            "MUST NOT self-approve an exception",
+            "Preserve the ladder, confirmed level and original failures",
+            "waived, not passed",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, exceptions)
+        record = next(line for line in method.splitlines()
+                      if line.startswith("- **`meta/control-exception`**"))
+        for field in ("control exception approved", "control exception revoked",
+                      "adopted revision", "reason", "exact scope/expiry",
+                      "native approval evidence", "full responsibility",
+                      "before affected execution", "active-scope log",
+                      "never real identities copied into redacted records"):
+            with self.subTest(field=field):
+                self.assertIn(field, record)
+
+    def test_control_exceptions_preserve_boundaries_and_resume_scope(self):
+        method = read(SDLC / "sdlc.md")
+        exceptions = subsection(method, "### 7.2 User-approved control exceptions")
+        for boundary in (
+            "does not remove stages, stage tasks or gates",
+            "Exceptions cannot waive core obligations",
+            "applicable law/compliance or mandatory organizational/repository/provider policies",
+            "Do not disable or bypass native required checks/protections",
+            "does not silently change approved functional acceptance criteria",
+            "No automatic transfer to another scope, recipient or user",
+            "Expiry, revocation, a changed risk level/control/conditions or new mandatory policy restores enforcement",
+            "Revocation is appended, never deletion",
+            "Hotfix Scopes retain every applicable execution control, unreduced",
+            "they neither inherit nor grant control exceptions",
+            "until its closure",
+            "Human revocation stops reliance immediately",
+            "without another responsibility acknowledgment or waiting for publication",
+            "Expiry needs no invented Human approval",
+            "existing derived `replay-execution/state.md`",
+            "Verify the original approval and subsequent revocations/changes",
+            "Missing exception-summary fields in older projects trigger selected-scope recovery",
+            "Same-scope workers refresh relevant exception evidence",
+            "Verify the original native Human input and its scope",
+            "Required failure handling and escalation still occur",
+        ):
+            with self.subTest(boundary=boundary):
+                self.assertIn(boundary, exceptions)
+        resume = subsection(method, "### 3.6 Existing-project preparation")
+        self.assertIn("Recover applicable control exceptions", resume)
+        self.assertIn("missing or conflicting exception evidence never implies a waiver", resume)
+        self.assertIn("only eligible TWTTY controls may be waived through", method)
+        core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
+        self.assertIn("Specialization control exceptions", core)
+        self.assertIn("Autopilot alone cannot authorize an exception", core)
+        determinism = subsection(core, "### What MUST be deterministic")
+        for rule in ("same baseline set", "same approved exception evidence",
+                     "revocation/expiry state", "exceptions never change that baseline set"):
+            self.assertIn(rule, determinism)
+
+    def test_control_exceptions_apply_at_gates_and_in_specialization_overlays(self):
+        method = read(SDLC / "sdlc.md")
+        gate = next(line for line in method.splitlines()
+                    if line.startswith("5. Every row marked `MUST`"))
+        self.assertIn("valid [§7.2 exception]", gate)
+        self.assertIn("never as passed", gate)
+        self.assertIn("absent valid evidence, the control remains required", method)
+        matrix = read(SDLC / "config" / "risk-calibration" / "default.md")
+        self.assertIn("verify the approval,\n   scope and expiry", matrix)
+        self.assertIn("All non-excepted controls remain required", matrix)
+        for kind, profile in (("sdlc-for-agentic-apps", "eval-delta.md"),
+                              ("dataeng", "dataeng-delta.md")):
+            overlay = read(SDLC.parent / kind / "config" / "risk-calibration" / profile)
+            with self.subTest(kind=kind):
+                self.assertIn("#72-user-approved-control-exceptions", overlay)
+                self.assertIn("waived, not passed", overlay)
+                extension = read(SDLC.parent / kind / f"{kind}.md")
+                self.assertIn("including extension-added controls and their gate checks", extension)
+                self.assertIn("rather than require the waived check to pass", extension)
 
     def test_discovery_delivery_defaults_and_local_provider_selection(self):
         config = read(SDLC / "config" / "default-config.md")

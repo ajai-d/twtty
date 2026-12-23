@@ -1,6 +1,6 @@
 # Risk calibration — default ladder (canonical)
 
-**Category:** `risk-calibration` · The **default risk-calibration ladder** — the **single source of control values** for its L1–L5 levels. The confirmed level (assessed at SEED, recorded in `meta/risk-level`) selects the **column**; an org MAY bind its own ladder instead (see [Authoring your own ladder](#authoring-your-own-ladder)). These are **minimum** controls per level — a project MAY raise them, never relax them.
+**Category:** `risk-calibration` · The **default risk-calibration ladder** — the **single source of control values** for its L1–L5 levels. The confirmed level (assessed at SEED, recorded in `meta/risk-level`) selects the **column**; an org MAY bind its own ladder instead (see [Authoring your own ladder](#authoring-your-own-ladder)). These are **minimum** controls per level — a project MAY raise them; eligible controls may be waived only through [SDLC §7.2](../../sdlc.md#72-user-approved-control-exceptions), without changing the level or these defaults.
 
 **Legend:** **MUST** = required · **SHOULD** = strongly recommended, adopt-or-justify ·
 **—** = not required at this level (MAY be adopted). Where a numeric threshold varies by
@@ -226,6 +226,9 @@ Before executing any EXECUTE stage task and before requesting any stage-exit gat
 2. Determine which identified controls are due at the current stage/checkpoint using the
    active specialization and the table below. Mechanically verify those controls before
    advancing; close failures through the existing failure-handling/TWTTY-loop rules.
+   For an eligible control with a valid SDLC §7.2 exception, verify the approval,
+   scope and expiry and record it as waived, not passed, with its replay entry ID.
+   All non-excepted controls remain required.
    Do not require future-stage artifacts at early gates or treat a planned control as
    implemented. Required verification MUST NOT be deferred beyond its checkpoint.
 3. Surface due non-mechanical controls (for example, threat-model quality, review depth,

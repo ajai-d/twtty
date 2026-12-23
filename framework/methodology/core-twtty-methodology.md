@@ -479,6 +479,8 @@ Specializations define different scales: one might use several ordered levels, a
 
 The calibration level MUST be confirmed with the Human User on first contact (§4.2), recorded in the replay-execution log as a `meta/risk-level` entry (§2), and used to calibrate the pipeline before any stage begins. Because it is recorded, any AI Agent MUST be able to recover the active level from the log alone on resume (§4.1).
 
+**Specialization control exceptions.** A specialization MAY define scoped exceptions to its own engineering controls, with explicit informed Human User approval, responsibility acknowledgment and append-only evidence before proceeding. This does not waive any core requirement, stage, stage task, Approval Gate, external obligation or required action authorization. At each affected review/gate, verify the exception's authority and applicability instead of claiming the waived control passed; verify all remaining requirements normally. Autopilot alone cannot authorize an exception.
+
 ### 3.2 Failure handling
 
 The methodology defines explicit semantics for when things go wrong.
@@ -510,7 +512,11 @@ of which AI Agent, session, or runtime evaluates them:
   to recorded evidence MUST produce the same pass or fail result whenever it is
   checked against the same evidence.
 - **Control enforcement.** The same confirmed risk level (§3.1) MUST always
-  require the same set of stage tasks and controls.
+  select the same baseline set of stage tasks and controls under the same
+  active profiles. Where specialization-defined exceptions apply (§3.1),
+  the same approved exception evidence, scope, current conditions and
+  revocation/expiry state MUST produce the same explicit waived dispositions;
+  exceptions never change that baseline set.
 - **Verification results.** A verification step that is expected to be
   repeatable MUST return the same result for the same artifact and the same
   verification program and rules. If such a step returns different results
