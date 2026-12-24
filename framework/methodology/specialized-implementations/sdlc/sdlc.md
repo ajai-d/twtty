@@ -39,6 +39,8 @@ For iterations with LLM-driven behavior that cannot be fully validated by determ
 
 This specialization is **tool-agnostic**: the document below states *what* must hold (obligations, gates, controls); the [config library](config/README.md) supplies the initial defaults for *which* tools, platforms, clouds, risk tiers, and knowledge a project binds those obligations to. After resolution, "the bound `harness`", "the bound `devtools`", "the active `risk-calibration`", etc., refer to the project's complete local configuration, not a live lookup into the shared library.
 
+**Configuration destination.** Apply [core §2's artifact-root definition](../../core-twtty-methodology.md#starting-a-project). The complete runtime-config folder MUST be `<project-folder>/twtty-runtime-config/`: normally `<product-root>/twtty/twtty-runtime-config/`, or `<product-root>/twtty/<specialization>/twtty-runtime-config/` for a selected named lifecycle. `<product-root>/twtty-runtime-config/` is not a valid destination. Reuse an already resolved artifact root without appending `twtty/` again. If existing config is outside the product's `twtty/` tree, preserve it for recovery and obtain explicit relocation approval before configuration-dependent writes; do not silently move it, adopt it as the canonical destination, or create a competing copy. Preserve approved settings, local profiles and historical evidence, not a fallback to current shared defaults.
+
 **Default source and project configuration.** The AI Agent uses shipped defaults for initial bootstrap and materializes the project-specific configuration during Discovery:
 
 | File | Written by | When | Role |
@@ -622,15 +624,7 @@ A new Iteration still requires the approved original Project Seed and verified i
 
 ## 4. Artifact locations
 
-**TWTTY as a plug-in.** The `<project-folder>` MAY be a dedicated `twtty/`
-directory inside the target repository, so that all process artifacts —
-`seed/`, `spec/`, `plan/`, `replay-execution/`, and `twtty-runtime-config/` —
-stay isolated under one folder and do not interfere with the target's existing
-files (useful in brownfield and modernization scenarios). EXECUTE product and
-code outputs (the table below) are written to their natural repository
-locations **outside** `twtty/`. This is a layout convention only: it rewrites no
-path tokens, since every `<project-folder>/...` path resolves beneath the chosen
-folder.
+**TWTTY artifact root.** Use the artifact root defined by [core §2](../../core-twtty-methodology.md#starting-a-project), not the product repository root. New process artifacts — `seed/`, `spec/`, `plan/`, `replay-execution/`, and `twtty-runtime-config/` — MUST stay under the selected product-owned `twtty/` tree. Existing-layout recovery and configuration relocation follow [§1.1](#11-capability-bindings-config). EXECUTE product and code outputs (the table below) remain at their natural repository locations **outside** `twtty/`.
 
 SEED, SPEC, and PLAN artifacts are written to `<project-folder>/<stage>/` as defined in [core §2](../../core-twtty-methodology.md#2-artifacts-and-formats). Per core §2, the **baseline buildout** writes **unnumbered** artifacts (`seed/seed.md`, `spec/spec.md`, `plan/plan.md`, `replay-execution/execution-log.md`, and the baseline `discovery-transcript.md` / `execution-diagram.md`), while each **later Iteration** carries its generated iteration ID in the filename (`seed/intent-<iteration-id>.md`, `spec/spec-<iteration-id>.md`, `plan/plan-<iteration-id>.md`, `<iteration-id>-execution-log.md`, …). **Throughout this document, a reference to `spec-<iteration-id>.md` / `plan-<iteration-id>.md` / `<domain>-<iteration-id>.md` / `<iteration-id>-*` denotes the Iteration case; for the baseline buildout, substitute the unnumbered form (`spec.md`, `plan.md`, `<domain>.md`, `execution-log.md`, …).** Discovery materializes the complete project-owned configuration tree at `<project-folder>/twtty-runtime-config/`: adopted composed defaults, fully resolved `runtimeconfig.md`, all baseline/specialization profiles and the explanatory README (see [§3.2 Config interview](#config-interview)). Binding-file references resolve there; infrastructure and executable recipes resolve from the product root and do not belong in the config snapshot. EXECUTE artifacts are written to their natural locations in the repository:
 

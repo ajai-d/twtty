@@ -8,6 +8,8 @@ without editing the spec.
 
 ## Default source and project configuration
 
+**Destination.** `<project-folder>` is the artifact root defined in [core §2](../../../core-twtty-methodology.md#starting-a-project), not the product repository root. Copy into `<product-root>/twtty/twtty-runtime-config/`, or beneath the selected `twtty/<specialization>/` root for a named lifecycle; never `<product-root>/twtty-runtime-config/`. Resolve the root once, without appending another `twtty/`. Existing misplaced config requires the approved relocation procedure in [SDLC §1.1](../sdlc.md#11-capability-bindings-config), not silent reuse at the wrong destination or an automatic move.
+
 | File | Who writes it | When | Role |
 |------|---------------|------|------|
 | **`config/default-config.md`** (in this library) | shipped with the library | initial bootstrap | Defaults for the first SEED and initial config resolution. Never edited per project. |

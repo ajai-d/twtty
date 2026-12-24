@@ -948,6 +948,41 @@ class ProtocolContracts(unittest.TestCase):
         self.assertIn("one consistent current account", core)
         self.assertIn("refresh or remove stale duplicate prose", core)
 
+    def test_runtime_config_uses_the_twtty_artifact_root_not_the_product_root(self):
+        core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
+        layout = subsection(core, "### Starting a project")
+        for rule in ("<project-folder>` means the selected **TWTTY artifact root**",
+                     "not the product root",
+                     "New lifecycles MUST place process artifacts",
+                     "<product-root>/twtty/",
+                     "not beside `twtty/` at the product root",
+                     "Preserve verified legacy artifact paths during recovery"):
+            self.assertIn(rule, layout)
+        example = subsection(core, "### Project layout")
+        self.assertIn("inventory-management/twtty/\n  seed/", example)
+        method = read(SDLC / "sdlc.md")
+        bindings = subsection(method, "### 1.1 Capability bindings (config)")
+        for rule in ("<product-root>/twtty/twtty-runtime-config/",
+                     "<product-root>/twtty/<specialization>/twtty-runtime-config/",
+                     "<product-root>/twtty-runtime-config/` is not a valid destination",
+                     "without appending `twtty/` again",
+                     "obtain explicit relocation approval",
+                     "before configuration-dependent writes",
+                     "do not silently move it",
+                     "or create a competing copy",
+                     "Preserve approved settings, local profiles and historical evidence"):
+            self.assertIn(rule, bindings)
+        locations = subsection(method, "## 4. Artifact locations")
+        self.assertIn("MUST stay under the selected product-owned `twtty/` tree", locations)
+        self.assertNotIn("MAY be a dedicated", locations)
+        dispatcher = read(ROOT / "framework" / "twtty.md")
+        self.assertIn("canonical product/artifact-root definitions", dispatcher)
+        self.assertIn("command routing does not redefine artifact or configuration destinations",
+                      dispatcher)
+        config = read(SDLC / "config" / "README.md")
+        self.assertIn("never `<product-root>/twtty-runtime-config/`", config)
+        self.assertIn("not silent reuse at the wrong destination or an automatic move", config)
+
     def test_privacy_requires_keyless_program_and_ai_context_before_persistence(self):
         core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
         privacy = " ".join(core.split("**Before each risky evidence write.**", 1)[1].split(

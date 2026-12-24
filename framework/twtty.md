@@ -32,13 +32,14 @@ Read "C:\projects\twtty\framework\twtty.md" and run: twtty start project type=sd
    On every command, treat the selected framework checkout as read-only during application work, per [core §4.5](./methodology/core-twtty-methodology.md#45-rules). Only an explicit Human User request for framework maintenance authorizes scoped changes to it; application approvals and Autopilot grants do not. Project-owned configuration and approved Handoff exports remain governed by their existing approvals.
 2. Parse the whole command before mutation; accept exactly the four commands below, with no aliases or additional entrypoints. Reject unknown/duplicate keys, empty values, malformed quotes, unsupported commands and conflicting parameters with an actionable explanation pointing to the appropriate supported command. Reject removed spellings before mutation; do not silently normalize them into a supported command.
 3. Resolve `type=<specialization>` (when present) to the specialization document at `methodology/specialized-implementations/<specialization>/<specialization>.md` and treat it as the **Active specialization**.
-4. Treat `project=<path>` as the product repository root. Resolve the actual artifact root below; Core/specialization `<project-folder>` means that artifact root, not a second product root. New **non-execution TWTTY artifacts** — `seed/`, `spec/`, `plan/`, `replay-execution/`, and `twtty-runtime-config/` — normally go under **`<project>/twtty/`**. Preserve an existing project's actual artifact/config layout; onboarding is not permission to move it. EXECUTE-stage outputs (source, infrastructure, tests, CI config) go to their **natural repository locations outside `twtty/`**, regardless of artifact-root nesting.
+4. Treat `project=<path>` as the product repository root. Apply the canonical product/artifact-root definitions and layout rules in [core §2](./methodology/core-twtty-methodology.md#starting-a-project), then resolve the actual artifact root below. Core/specialization `<project-folder>` means that artifact root, not the product root; command routing does not redefine artifact or configuration destinations.
 5. Enter the mapped core procedure below. Resume enters **§4.1**, including operational preparation under §4.1.1 when needed; Handoff enters **§4.1.1**, not lifecycle continuation. Obtain every required Human User confirmation; skip no Approval Gate. `start project` establishes the first TWTTY baseline from an approved Project Seed, either for new software or an explicitly approved existing-code refactoring goal. Preserve existing source and do not reset an existing TWTTY lifecycle. Ordinary `start iteration` requires that Project Seed and verified completion of the initial baseline; no initial lifecycle may be skipped. An explicit production-incident request through that command uses the controlled incident routing below before ordinary Iteration creation, never a new Iteration ID or an invented completed baseline.
 
 ## Artifact-root resolution
 
-The default root is `<project>/twtty/`; named lifecycles may use
-`<project>/twtty/<specialization>/`. Preserve a verified legacy root in place.
+Use the roots and existing-layout handling defined in [core §2](./methodology/core-twtty-methodology.md#starting-a-project).
+Preserve a verified legacy root during recovery; preservation does not authorize new
+product-root configuration or silent relocation.
 
 1. Use explicit/current verified project references and bounded inspection of default,
    named and referenced legacy roots for seed/spec/log evidence. Recover each candidate's
@@ -54,7 +55,7 @@ The default root is `<project>/twtty/`; named lifecycles may use
    root: use the default when no lifecycle exists, or an approved unused named root
    for an additional lifecycle. Missing logs on Resume never create a new baseline.
    Missing/ambiguous evidence on other lifecycle commands requires targeted recovery.
-4. Announce product and selected artifact roots; keep them stable, never move artifacts,
+4. Announce product and selected artifact roots; keep them stable, never move artifacts without explicit approval,
    append `twtty/` again, reset lifecycle state or refill project config from shared defaults.
 
 Handoff still does not accept `type=`. Preserve §4.1.1's explicitly approved source/history
@@ -78,7 +79,7 @@ Resume uses current branch/worktree and directly relevant saved progress. If the
 ## Parameters
 
 - **`type=<specialization>`** — one of the shipped specialization slugs, each the folder name under `methodology/specialized-implementations/`: `sdlc`, `sdlc-for-agentic-apps`, `dataeng`, `reverse-engineering`. Resolve before `start project` mutates anything; ask if unresolved. For `start iteration` and `resume` recover it from the relevant project evidence per core §4.1; a supplied value MUST match. Handoff recovers it and does not accept `type=`.
-- **`project=<path>`** — the **product root** itself (for example `my-app`). **Do NOT append `twtty/`.** Use an unambiguous supplied/current project context; otherwise ask before mutation. Quoted paths may contain spaces. New process artifacts use `<project>/twtty/` per [core §2](./methodology/core-twtty-methodology.md#2-artifacts-and-formats); preserve existing layouts. **EXECUTE** code, infrastructure, tests, and CI config remain at their natural repository locations.
+- **`project=<path>`** — the **product root** itself (for example `my-app`). **Do NOT append `twtty/`.** Use an unambiguous supplied/current project context; otherwise ask before mutation. Quoted paths may contain spaces. Resolve process/configuration destinations and existing-layout conflicts under [core §2](./methodology/core-twtty-methodology.md#starting-a-project), not directly from this command argument. **EXECUTE** code, infrastructure, tests, and CI config remain at their natural repository locations.
 - **Work-pickup scope is natural-language intent, not extra keys.** With an explicit Resume pickup request, the Human may name an existing Iteration or domain in the accompanying text. Apply those constraints before proposing eligible work; do not accept `iteration=` or `domain=` command parameters.
 - **Seeds and intents are not command arguments.** Resolve paths from the **actual artifact root**, preserving existing layouts; `<project>/twtty/` is the default for new projects only. Every first TWTTY baseline requires `<artifact-root>/seed/seed.md`, including a baseline refactoring existing code. Every later Iteration reuses that approved Project Seed and requires its own approved Iteration Intent; neither can substitute for the other. Operational Resume preparation does not establish lifecycle approval. Verify initial baseline completion before generating an Iteration ID and writing `<artifact-root>/seed/intent-<iteration-id>.md`. Hotfix details are elicited by its controlled procedure, not command arguments.
 
