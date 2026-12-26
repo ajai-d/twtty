@@ -46,6 +46,10 @@ level, the cell contains the threshold.
 | Candidate evidence excludes secrets/identifiable data under core §2, using the shared privacy utility at risky writes, existing native scanners and context-aware review with truthful coverage limits; no per-project custom detector scripts/test suites | MUST | MUST | MUST | MUST | MUST |
 | Replay history remains append-only, checked against native Git/platform history and required reviews; no custom log-validation job solely for TWTTY | — | MUST | MUST | MUST | MUST |
 
+Append-only history and retained-original requirements include only core §2's
+explicitly Human-approved, audited redaction-only correction exception. This does
+not waive privacy, other integrity checks, or mandatory external policy.
+
 No level waives core privacy/integrity requirements. Inspect candidate log/transcript/
 state/branch/hotfix/report evidence, including known handles, identifying URLs/paths and
 encoded forms, using existing tools and appropriate review. Core §2's shared privacy

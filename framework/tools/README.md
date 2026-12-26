@@ -131,7 +131,9 @@ a raw-name reversal map or rename native refs. This does not add a new evidence 
 
 Existing non-identifying legacy filenames/IDs remain valid. Do not rename files, rewrite
 entries or reset counters. Sensitive legacy references require explicit approved privacy
-remediation before extension/copying. The program does not migrate historical evidence.
+remediation before extension/copying under **Controlled privacy remediation** in
+[core §2](../methodology/core-twtty-methodology.md#replay-execution-log-format).
+The program does not migrate historical evidence.
 
 ## Compatibility with already adopted keyed automation
 
@@ -154,8 +156,14 @@ coverage. Do not claim a required scanner ran merely because the program succeed
 This is shared code plus instructions, **not a harness/OS file-write hook**. It cannot
 stop bypasses or sanitize terminal/chat/platform history retroactively. Keep native
 authorship and required third-party notices unchanged. Existing disclosures require
-separately approved remediation; a sanitized append cannot erase them or anonymize
-correlatable platform history.
+separately approved remediation under **Controlled privacy remediation** in
+[core §2](../methodology/core-twtty-methodology.md#replay-execution-log-format).
+Use the utility to prepare and review sanitized text, then an existing approved editor
+for specifically authorized redaction-only corrections and append the required audit
+entry. The create/append-only writer still cannot edit historical entries. A sanitized
+append cannot erase disclosures or anonymize correlatable platform history; approved
+retention of non-secret identifiers in native history is not permission to copy them
+into new evidence.
 
 ## License and disclaimer
 

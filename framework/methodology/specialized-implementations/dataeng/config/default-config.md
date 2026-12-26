@@ -18,7 +18,9 @@ Use this source with the baseline for initial resolution or an approved refresh 
 baseline config tree and merge this specialization's config tree into the project folder.
 Compose a complete local `default-config.md`, merging nested mappings by key; addendum
 values override baseline defaults. Write `runtimeconfig.md` with the same binding keys
-and nesting, substituting approved user overrides. All config references resolve in the
+and nesting, initially as an exact byte-for-byte copy of the complete local
+`default-config.md`. Offer Continue with defaults / Override configuration before
+project-specific edits, following the baseline config interview. All config references resolve in the
 project-owned tree. Later runs use that complete local configuration, not live fallback
 to this addendum or the baseline library; existing project overrides remain supported.
 

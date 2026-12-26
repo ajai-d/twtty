@@ -19,16 +19,23 @@ without editing the spec.
 not only overrides or selected profiles, into the project-owned folder. Merge the active
 specialization's config tree and compose its source default-config chain into a complete
 local `default-config.md`. Merge nested mappings by key: adding `tokenomics.product`, for
-example, must preserve `tokenomics.build`. Apply user overrides after composing defaults.
+example, must preserve `tokenomics.build`. Composition resolves only shipped inheritance;
+it MUST NOT infer project preferences or change shipped setting values. Copy profile
+contents unchanged except required local-reference normalization. Create `runtimeconfig.md`
+as an exact byte-for-byte copy of the complete local `default-config.md` before any overrides.
 Normalize configuration references to the local tree; no shared config dependency may
 remain. Generate the project README from
 [`runtime-config-readme-template.md`](runtime-config-readme-template.md).
 
 **Review the actual copy.** Initial materialization is a draft within the approved
-scope. In the existing Discovery/config interview, show effective settings and local
-files after copying/composition, mark provisional PLAN-time model/stack choices, and
-offer **Use these settings / Customize settings** once. Resolve edits before the
-existing `meta/config` record; this is not a new gate or per-setting interview. Prior
+scope. In the existing Discovery/config interview, show the copied defaults and local
+files and offer **Continue with defaults / Override configuration** once.
+Continue with defaults adopts the unchanged copy. For Override configuration, show the
+editable project-local files and pause for the Human to make or explicitly direct edits;
+when the Human returns, review the changes, resolve conflicts and obtain confirmation
+before continuing and recording `meta/config`. No inferred overrides, added runtime
+choices or profile customizations precede this decision. Model/stack choices that need
+PLAN remain provisional. This is not a new gate or per-setting interview. Prior
 valid approvals and unchanged Resume configurations do not require reapproval.
 
 **Same schema, resolved values.** The project's `runtimeconfig.md` uses the composed

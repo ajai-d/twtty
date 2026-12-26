@@ -22,10 +22,13 @@ editing or depending on the shared methodology's config files.
 
 ## How it works
 
-- **Review after copying.** Initial config is materialized as a draft, then its actual
-  effective settings/files are offered as **Use these settings / Customize settings**
-  within Discovery. Model/stack choices still awaiting PLAN are provisional. Resolve
-  requested edits before `meta/config`; unchanged approved settings need no repeat prompt.
+- **Review after copying.** Initial `runtimeconfig.md` is an exact byte-for-byte copy of
+  the complete local `default-config.md`, with no project-specific substitutions.
+  Offer **Continue with defaults / Override configuration** within Discovery.
+  Defaults adopts the unchanged copy. Override pauses for Human edits or explicit
+  editing instructions in the project-local files; review and confirm the changes when
+  the Human returns before continuing and recording `meta/config`. Model/stack choices
+  still awaiting PLAN are provisional; unchanged approved settings need no repeat prompt.
 - **Complete folder structure.** All baseline config files/folders and the active
   specialization's config tree are present, including unchanged defaults and unselected
   profiles. Source inheritance was composed during initial resolution, not deferred to
