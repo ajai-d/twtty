@@ -39,6 +39,8 @@ For iterations with LLM-driven behavior that cannot be fully validated by determ
 
 This specialization is **tool-agnostic**: the document below states *what* must hold (obligations, gates, controls); the [config library](config/README.md) supplies the initial defaults for *which* tools, platforms, clouds, risk tiers, and knowledge a project binds those obligations to. After resolution, "the bound `harness`", "the bound `devtools`", "the active `risk-calibration`", etc., refer to the project's complete local configuration, not a live lookup into the shared library.
 
+**Configuration destination.** Apply [core §2's artifact-root definition](../../core-twtty-methodology.md#starting-a-project). The complete runtime-config folder MUST be `<project-folder>/twtty-runtime-config/`: normally `<product-root>/twtty/twtty-runtime-config/`, or `<product-root>/twtty/<specialization>/twtty-runtime-config/` for a selected named lifecycle. `<product-root>/twtty-runtime-config/` is not a valid destination. Reuse an already resolved artifact root without appending `twtty/` again. If the selected lifecycle's existing config is not at that destination, even when elsewhere inside the product's `twtty/` tree, preserve it for recovery and obtain explicit relocation approval before configuration-dependent writes; do not silently move it, adopt it as the canonical destination, or create a competing copy. Preserve approved settings, local profiles and historical evidence, not a fallback to current shared defaults. An approved relocation updates live config references and appends `meta/config` with the old/new safe paths; it does not rewrite historical evidence or adopt another lifecycle's configuration.
+
 **Default source and project configuration.** The AI Agent uses shipped defaults for initial bootstrap and materializes the project-specific configuration during Discovery:
 
 | File | Written by | When | Role |
@@ -49,6 +51,8 @@ This specialization is **tool-agnostic**: the document below states *what* must 
 **Complete local copy.** Materialization MUST copy the whole baseline `config/` folder structure and files into **`<project-folder>/twtty-runtime-config/`**, including unchanged defaults and unselected provider/profile files, then merge the active specialization's config tree. Compose the source default-config chain into a complete project-local `default-config.md`; merge nested mappings by key so an addendum such as `tokenomics.product` does not discard `tokenomics.build`. Source-chain `overrides` references are resolved during composition, not followed during project execution. Configuration-file references MUST resolve within the project tree; normalize copied config references where necessary. References to methodology or vendor documentation do not provide runtime configuration fallback. Generate the project's `README.md` from [the runtime-config README template](config/runtime-config-readme-template.md).
 
 Copied profiles are not automatically active; only resolved bindings select which apply. Copying a provider or skill definition does not install tooling or grant permissions.
+
+**Exact initialization.** Resolve only the shipped baseline/addendum inheritance and necessary local config references; do not infer project-specific settings or customize copied profiles. Initialize `runtimeconfig.md` as an exact byte-for-byte copy of the complete local `default-config.md`. Project-specific overrides and later runtime choices require their applicable Human decision after the copy-first choice in the [Config interview](#config-interview); copying defaults grants no operational authority.
 
 **Same structure, effective values.** `runtimeconfig.md` MUST retain the composed default configuration's binding keys and nesting, including `specialization`, `reusable-assets`, and `tokenomics`, with approved override values substituted. It is the complete effective configuration, not an overrides-only document or a separate override schema. Users MAY override individual settings and customize project-local binding/profile files within the existing approval and control rules. Runtime selections without defaults are recorded as they become known; later PLAN/runtime choices update the local configuration without requiring them to be decided prematurely. Record explicitly overridden setting names and customized profiles in `meta/config`, without introducing a second authoritative set of current values. File-backed selections use project-local relative paths; spec-defined selections, such as a product cost budget, retain references to the project's own spec.
 
@@ -281,13 +285,17 @@ instance/connection details. Instance reuse/creation follows the profile's
 [infra-kickoff procedure](config/development/default.md#development-infrastructure-first)
 during EXECUTE. No provisioning or executable IaC before PLAN approval.
 
-As part of **1a Discovery**, the Spec Agent resolves the project's capability bindings per [§1.1](#11-capability-bindings-config). For the first resolution, propose the shipped defaults as a coherent configuration and elicit only missing preferences, requested overrides, and decisions requiring explicit approval. Materialize the complete baseline-plus-specialization config tree, a composed local `default-config.md`, and a same-structure `runtimeconfig.md` containing all effective settings and approved override values. Generate the project README from [`runtime-config-readme-template.md`](config/runtime-config-readme-template.md).
+As part of **1a Discovery**, the Spec Agent initializes the project's capability bindings per [§1.1](#11-capability-bindings-config). Copy the complete baseline-plus-specialization config tree, resolve only shipped inheritance into the complete local `default-config.md`, and initialize `runtimeconfig.md` as its exact byte-for-byte copy before project-specific edits. Generate the project README from [`runtime-config-readme-template.md`](config/runtime-config-readme-template.md).
 
 **Finalize after materialization.** Within this existing config interview, materialize
-the authorized candidate as a draft, then show its actual effective settings and
-clickable local files, highlighting overrides and model/stack choices still provisional
-until PLAN. Offer one **Use these settings / Customize settings** decision; resolve
-requested changes and required approvals before recording `meta/config`. Do not add a
+the copied defaults as a draft, then show the actual effective settings and
+clickable local files, marking model/stack choices still provisional until PLAN.
+Offer one **Continue with defaults / Override configuration** decision.
+Continue with defaults adopts the unchanged copy. Override configuration pauses for
+the Human to edit the project-local files or explicitly direct edits; when the Human
+returns, review the changes, resolve conflicts and obtain confirmation before continuing.
+Do not infer overrides or add project-specific runtime choices before this decision.
+Resolve requested changes and required approvals before recording `meta/config`. Do not add a
 lifecycle gate, per-file/per-setting interview or second configuration layer. An earlier
 valid approval remains valid; unchanged configuration on Resume needs no repeated prompt.
 
@@ -470,6 +478,8 @@ Per-work-item stage tasks (`3b`, `3c`, `3d`, `3e`, `3f`, per-work-item `3g`/`3h`
 5. Every row marked `MUST` for the confirmed risk level — in [§7.1 Risk calibration matrix](#71-risk-calibration-matrix) **and in the active specialized implementation's risk-enforcement delta (if any)** — is satisfied, mechanically verified where possible, otherwise attested in the corresponding stage-task replay-log entry's `Notes` field or in `execute/3m`, or explicitly recorded as waived under a valid [§7.2 exception](#72-user-approved-control-exceptions), never as passed.
 6. The Human User's `Approval outcome` on `execute/3m` is `Approved` or `Approved with changes` (per [core §2](../../core-twtty-methodology.md#replay-execution-log-format)).
 
+Existing evidence disclosures use **Controlled privacy remediation** in [core §2](../../core-twtty-methodology.md#replay-execution-log-format). After its approved correction, audit record and applicable history/incident obligations are verified, do not reject `EXECUTE-EXIT` solely because an old entry was redacted or non-secret identifiers remain in explicitly accepted native history. This is not a §7.2 control waiver; all six conditions above and external policies still apply.
+
 **Replay-log entry shapes:**
 
 | Stage task | `<stage>/<stage-task>` | `<approval-gate-name>` | `Artifact / path changed` |
@@ -622,15 +632,7 @@ A new Iteration still requires the approved original Project Seed and verified i
 
 ## 4. Artifact locations
 
-**TWTTY as a plug-in.** The `<project-folder>` MAY be a dedicated `twtty/`
-directory inside the target repository, so that all process artifacts —
-`seed/`, `spec/`, `plan/`, `replay-execution/`, and `twtty-runtime-config/` —
-stay isolated under one folder and do not interfere with the target's existing
-files (useful in brownfield and modernization scenarios). EXECUTE product and
-code outputs (the table below) are written to their natural repository
-locations **outside** `twtty/`. This is a layout convention only: it rewrites no
-path tokens, since every `<project-folder>/...` path resolves beneath the chosen
-folder.
+**TWTTY artifact root.** Use the artifact root defined by [core §2](../../core-twtty-methodology.md#starting-a-project), not the product repository root. New process artifacts — `seed/`, `spec/`, `plan/`, `replay-execution/`, and `twtty-runtime-config/` — MUST stay under the selected product-owned `twtty/` tree. Existing-layout recovery and configuration relocation follow [§1.1](#11-capability-bindings-config). EXECUTE product and code outputs (the table below) remain at their natural repository locations **outside** `twtty/`.
 
 SEED, SPEC, and PLAN artifacts are written to `<project-folder>/<stage>/` as defined in [core §2](../../core-twtty-methodology.md#2-artifacts-and-formats). Per core §2, the **baseline buildout** writes **unnumbered** artifacts (`seed/seed.md`, `spec/spec.md`, `plan/plan.md`, `replay-execution/execution-log.md`, and the baseline `discovery-transcript.md` / `execution-diagram.md`), while each **later Iteration** carries its generated iteration ID in the filename (`seed/intent-<iteration-id>.md`, `spec/spec-<iteration-id>.md`, `plan/plan-<iteration-id>.md`, `<iteration-id>-execution-log.md`, …). **Throughout this document, a reference to `spec-<iteration-id>.md` / `plan-<iteration-id>.md` / `<domain>-<iteration-id>.md` / `<iteration-id>-*` denotes the Iteration case; for the baseline buildout, substitute the unnumbered form (`spec.md`, `plan.md`, `<domain>.md`, `execution-log.md`, …).** Discovery materializes the complete project-owned configuration tree at `<project-folder>/twtty-runtime-config/`: adopted composed defaults, fully resolved `runtimeconfig.md`, all baseline/specialization profiles and the explanatory README (see [§3.2 Config interview](#config-interview)). Binding-file references resolve there; infrastructure and executable recipes resolve from the product root and do not belong in the config snapshot. EXECUTE artifacts are written to their natural locations in the repository:
 
@@ -937,7 +939,7 @@ evidence-only PRs.
 - **Final entry on the branch log.** Use `meta/branch-close` when that branch's approved scope is ready for integration, not after every sequential item. An affected candidate change requires revalidation and a new appended close; an unrelated main-branch advance alone is not a reason to rebuild or rewrite logs.
 - **Active-scope-log cross-reference.** The baseline, Iteration or Hotfix replay-execution log MUST record branch work through the corresponding stage-task entries and MUST record completed integration through `meta/branch-integrated`. Each reference MUST identify the safe branch-log path and exact `br-<branch-token>-<n>` entry IDs relied upon, or verified non-identifying legacy IDs under the compatibility rule; branch entries MUST NOT be copied into the active-scope log.
 - **Archive with implementation.** Commit branch logs with the work and retain them through worker-to-domain and domain/scope-to-integration merges. A local worker merge does not require a separate PR merely to archive its evidence. Do not delete the only reachable copy of required evidence.
-- **Immutability.** Recorded branch-log entries MUST NOT be edited, reordered or removed, before or after archive. Append corrections to the current scope's log, referencing the exact archived branch entry and preserving the originals. `meta/backfill` records authorized artifact drift; it never authorizes rewriting replay history. Necessary privacy/history remediation requires the separate explicit approval and integrity safeguards in core §2, not a general backfill exception.
+- **Immutability.** Recorded branch-log entries MUST NOT be edited, reordered or removed, before or after archive, except for explicitly approved redaction-only corrections under **Controlled privacy remediation** in core §2. Append ordinary factual corrections to the current scope's log, referencing the exact archived branch entry and preserving the originals. `meta/backfill` records authorized artifact drift; it never authorizes rewriting replay history. Necessary privacy/history remediation requires the separate explicit approval and integrity safeguards in core §2, not a general backfill exception.
 - **Resume behavior.** Identify the current context from its actual branch, opening evidence and applicable plan, never the newest archived log. Direct Sequential work uses the active scope log. A domain/shared-contributor claim or internal worker's recorded parent dispatch identifies selected items and receiving target; an internal worker does not need its own PR when its parent claim/authorization covers it. Verify identity, authorization, pause status and unfinished evidence, including a branch with only `meta/branch-open`. Missing/conflicting evidence is drift; a required shared-contributor claim still must be published before implementation. Recover legacy identities only when unambiguous without rewriting history. Reuse valid setup, never acquire unrelated work on Resume, and report abandoned/escalated/integrated claims with next actions. Active-scope and branch integration evidence must agree; do not concatenate branch logs into a global chronology.
 
 ### 8.2 Domain-based separation of responsibilities

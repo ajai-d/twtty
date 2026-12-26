@@ -365,6 +365,15 @@ input/access/policy/tool blockers, explain the exact gap, and continue when nati
 results are available. Manual execution is only for a Human-selected route or a concrete
 execution limitation. Never transfer another Human's credentials or authorization.
 
+For the selected app journey, the AI Agent MUST identify required services that are
+disabled, unconfigured or lack current-context authorization, and offer scoped
+discovery/reuse and configuration approval through the bound provider before accepting
+a reduced run. Reuse valid selections and approvals without asking again. Obtain
+required access, data-transfer and usage/cost consent before acting; preserve explicit
+scope exclusions and use the existing scope-change process where needed. If the Human
+declines or a prerequisite remains blocked, report the unavailable functionality as
+partial readiness.
+
 1. **Prepare missing tools.** Read the selected app's manifests/locks, version declarations,
    native recipes and relevant approved plan/config. Follow
    [requirements and dependencies](#requirements-and-dependencies) and

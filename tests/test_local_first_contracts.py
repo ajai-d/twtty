@@ -258,6 +258,14 @@ class ProtocolContracts(unittest.TestCase):
             "partial readiness",
             "do not substitute samples/mocks",
             "Keep the verified app available",
+            "identify required services that are disabled, unconfigured or lack current-context authorization",
+            "offer scoped discovery/reuse and configuration approval through the bound provider",
+            "before accepting a reduced run",
+            "Reuse valid selections and approvals without asking again",
+            "required access, data-transfer and usage/cost consent before acting",
+            "preserve explicit scope exclusions",
+            "If the Human declines or a prerequisite remains blocked",
+            "report the unavailable functionality as partial readiness",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, preparation)
@@ -558,7 +566,7 @@ class ProtocolContracts(unittest.TestCase):
         method = read(SDLC / "sdlc.md")
         rule = next(line for line in method.splitlines() if line.startswith("- **Immutability.**"))
         for requirement in ("MUST NOT be edited, reordered or removed",
-                            "before or after archive", "Append corrections to the current scope's log",
+                            "before or after archive", "Append ordinary factual corrections to the current scope's log",
                             "exact archived branch entry", "preserving the originals",
                             "never authorizes rewriting replay history", "separate explicit approval"):
             self.assertIn(requirement, rule)
@@ -890,13 +898,22 @@ class ProtocolContracts(unittest.TestCase):
         finalize = interview.split("**Finalize after materialization.**", 1)[1].split(
             "For later iterations", 1)[0]
         for requirement in ("as a draft", "actual effective settings",
-                            "provisional", "Use these settings / Customize settings",
+                            "provisional", "Continue with defaults / Override configuration",
                             "before recording `meta/config`", "earlier valid approval",
                             "unchanged configuration on Resume"):
             self.assertIn(requirement, " ".join(finalize.split()))
         for filename in ("README.md", "runtime-config-readme-template.md"):
-            self.assertIn("Use these settings / Customize settings",
+            self.assertIn("Continue with defaults / Override configuration",
                           read(SDLC / "config" / filename))
+        for requirement in ("adopts the unchanged copy", "pauses for",
+                            "Human to edit the project-local files or explicitly direct edits",
+                            "when the Human returns", "obtain confirmation before continuing",
+                            "Do not infer overrides"):
+            self.assertIn(requirement, " ".join(finalize.split()))
+        contract = read(SDLC / "sdlc.md")
+        self.assertIn("exact byte-for-byte copy of the complete local `default-config.md`",
+                      contract)
+        self.assertIn("before project-specific edits", interview)
         seed = " ".join(subsection(read(SDLC / "sdlc.md"), "### 3.1 Seed").split())
         self.assertIn("Propose a concrete repository name", seed)
         self.assertIn("before creation", seed)
@@ -948,6 +965,50 @@ class ProtocolContracts(unittest.TestCase):
         self.assertIn("one consistent current account", core)
         self.assertIn("refresh or remove stale duplicate prose", core)
 
+    def test_runtime_config_uses_the_twtty_artifact_root_not_the_product_root(self):
+        core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
+        layout = subsection(core, "### Starting a project")
+        for rule in ("<project-folder>` means the selected **TWTTY artifact root**",
+                     "not the product root",
+                     "New lifecycles MUST place process artifacts",
+                     "<product-root>/twtty/",
+                     "not beside `twtty/` at the product root",
+                     "Preserve verified legacy artifact paths during recovery"):
+            self.assertIn(rule, layout)
+        example = subsection(core, "### Project layout")
+        self.assertIn("inventory-management/twtty/\n  seed/", example)
+        method = read(SDLC / "sdlc.md")
+        bindings = subsection(method, "### 1.1 Capability bindings (config)")
+        for rule in ("<product-root>/twtty/twtty-runtime-config/",
+                     "<product-root>/twtty/<specialization>/twtty-runtime-config/",
+                     "<product-root>/twtty-runtime-config/` is not a valid destination",
+                     "without appending `twtty/` again",
+                     "obtain explicit relocation approval",
+                     "before configuration-dependent writes",
+                     "do not silently move it",
+                     "or create a competing copy",
+                     "Preserve approved settings, local profiles and historical evidence",
+                     "even when elsewhere inside the product's `twtty/` tree",
+                     "updates live config references and appends `meta/config`",
+                     "does not rewrite historical evidence or adopt another lifecycle's configuration"):
+            self.assertIn(rule, bindings)
+        locations = subsection(method, "## 4. Artifact locations")
+        self.assertIn("MUST stay under the selected product-owned `twtty/` tree", locations)
+        self.assertNotIn("MAY be a dedicated", locations)
+        dispatcher = read(ROOT / "framework" / "twtty.md")
+        self.assertIn("canonical product/artifact-root definitions", dispatcher)
+        self.assertIn("command routing does not redefine artifact or configuration destinations",
+                      dispatcher)
+        config = read(SDLC / "config" / "README.md")
+        self.assertIn("never `<product-root>/twtty-runtime-config/`", config)
+        self.assertIn("not silent reuse at the wrong destination or an automatic move", config)
+        reverse = read(SDLC.parent / "reverse-engineering" / "reverse-engineering.md")
+        investigation = " ".join(subsection(reverse, "## 4. Artifact locations").split())
+        for rule in ("core §2's artifact-root rules", "twtty/reverse-engineering/",
+                     "Only the approved artifact subtree",
+                     "including other lifecycles' `twtty/` subtrees, MUST remain unchanged"):
+            self.assertIn(rule, investigation)
+
     def test_privacy_requires_keyless_program_and_ai_context_before_persistence(self):
         core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
         privacy = " ".join(core.split("**Before each risky evidence write.**", 1)[1].split(
@@ -974,6 +1035,78 @@ class ProtocolContracts(unittest.TestCase):
                             "Existing branch logs remain authoritative",
                             "shared claims or worker/domain isolation"):
             self.assertIn(requirement, branches)
+
+    def test_privacy_remediation_allows_only_approved_audited_redaction(self):
+        core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
+        remediation = " ".join(core.split("**Controlled privacy remediation.**", 1)[1].split(
+            "Only outcomes that change project state", 1)[0].split())
+        for requirement in ("baseline, Iteration, branch and Hotfix evidence",
+                            "without repeating raw values", "Do not delete entries or logs",
+                            "original timestamps, approval decisions, execution outcomes",
+                            "substantive prompt meaning", "An authorized Human MUST approve",
+                            "Autopilot, a control exception, an earlier stage approval",
+                            "Append `meta/privacy-remediation`", "next sequence ID and current timestamp",
+                            "affected original entries/revisions", "native approval reference",
+                            "corrected evidence and audit entry together",
+                            "If either is incomplete", "Do not create raw backups",
+                            "not byte-identical originals"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, remediation)
+        integrity = core.split("**Integrity: the log is append-only and immutable.**", 1)[1].split(
+            "**MANDATORY:", 1)[0]
+        self.assertIn("except for the narrowly approved redaction-only corrections", integrity)
+        self.assertIn("Ordinary factual corrections remain append-only", integrity)
+        for section in ("### Project layout", "### 4.3 On new Iteration"):
+            self.assertIn("separately approved redaction-only evidence corrections",
+                          subsection(core, section))
+        tool = read(ROOT / "framework" / "tools" / "README.md")
+        self.assertIn("create/append-only writer still cannot edit historical entries", tool)
+        recovery = " ".join(subsection(core, "### 4.1 On resume").split())
+        for requirement in ("native approval, original revisions",
+                            "needs no duplicate `meta/backfill`",
+                            "incomplete remediation follows §2's bounded recovery",
+                            "Other unrecorded or conflicting selected-scope artifacts"):
+            self.assertIn(requirement.casefold(), recovery.casefold())
+        for requirement in ("On interruption, verify the original native approval and bounded diff",
+                            "while that authorization remains valid",
+                            "missing or conflicting evidence requires escalation",
+                            "not assumed approval or restoration of disclosed text"):
+            self.assertIn(requirement, remediation)
+        reverse = read(SDLC.parent / "reverse-engineering" / "reverse-engineering.md")
+        seed = " ".join(subsection(reverse, "### 3.1 Seed").split())
+        self.assertIn("except for verified, explicitly approved redaction-only corrections", seed)
+        self.assertIn("local version control", seed)
+        self.assertIn("no remote is written", seed)
+        enforcement = " ".join(subsection(reverse, "### Mechanical enforcement").split())
+        for requirement in ("exact redaction-only changes", "explicit native Human approval",
+                            "`meta/privacy-remediation` audit", "never an automatic integrity pass",
+                            "Recheck affected assessment evidence under `3h`",
+                            "grants no target or remote write"):
+            self.assertIn(requirement, enforcement)
+        matrix = read(SDLC / "config" / "risk-calibration" / "default.md")
+        self.assertIn("explicitly Human-approved, audited redaction-only correction exception",
+                      " ".join(matrix.split()))
+
+    def test_remediated_identifiers_do_not_deadlock_closeout_or_waive_secret_response(self):
+        core = read(ROOT / "framework" / "methodology" / "core-twtty-methodology.md")
+        remediation = " ".join(core.split("**Controlled privacy remediation.**", 1)[1].split(
+            "Only outcomes that change project state", 1)[0].split())
+        for requirement in ("does not erase prior commits, clones, forks",
+                            "no external policy requires removal",
+                            "explicitly accept retained native history and its residual exposure",
+                            "Credentials require revocation/rotation",
+                            "acknowledgment alone cannot waive those obligations",
+                            "force pushes or remote cleanup require separate explicit authorization",
+                            "do not keep `EXECUTE-EXIT` or a later Iteration blocked solely",
+                            "Missing original approval", "cannot manufacture a passed check"):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, remediation)
+        method = read(SDLC / "sdlc.md")
+        closeout = subsection(method, "### 3.4 Execute")
+        self.assertIn("all six conditions above and external policies still apply", closeout)
+        self.assertIn("do not reject `EXECUTE-EXIT` solely", closeout)
+        branch_rule = next(line for line in method.splitlines() if line.startswith("- **Immutability.**"))
+        self.assertIn("except for explicitly approved redaction-only corrections", branch_rule)
 
     def test_infrastructure_apply_and_acceptance_are_explicit_not_configuration_proxies(self):
         profile = read(SDLC / "config" / "development" / "default.md")
@@ -1175,7 +1308,8 @@ class ProtocolContracts(unittest.TestCase):
                             "not a harness-wide file-write hook"):
             self.assertIn(requirement, core)
         self.assertIn("Native history is not a cryptographic tamper-proof guarantee", core)
-        self.assertIn("retaining originals", read(SDLC.parent / "reverse-engineering" / "reverse-engineering.md"))
+        reverse = " ".join(read(SDLC.parent / "reverse-engineering" / "reverse-engineering.md").split())
+        self.assertIn("Ordinary factual corrections retain originals and append new entries", reverse)
         self.assertNotIn("MUST define automated detection checks", core)
         matrix = read(SDLC / "config" / "risk-calibration" / "default.md")
         self.assertNotIn("Identifier detection MUST be exercised", matrix)

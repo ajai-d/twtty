@@ -20,8 +20,12 @@ overrides: none   # baseline root — every other specialization layers its adde
   specialization's config tree, and composes a complete local `default-config.md`.
   Nested mappings merge by key; specialization values override baseline defaults.
   Source inheritance is fully resolved in that local default file.
-- **`runtimeconfig.md` uses the same binding keys and nesting** as the composed local
-  defaults, with user override values substituted. It contains all effective settings,
+- **Initialize `runtimeconfig.md` as an exact byte-for-byte copy** of the complete local
+  `default-config.md`, after resolving only shipped inheritance and local references.
+  Offer **Continue with defaults / Override configuration** before project-specific edits.
+  If override is selected, pause for Human edits or explicit editing instructions, then
+  review and confirm the changes when the Human returns before continuing.
+  Approved later updates retain the same binding keys and nesting. It contains all effective settings,
   not only overrides. Config paths point to project-local files; spec-defined settings
   may reference the project's own spec. See the [README](README.md) for the full rules.
 - **Later runs reuse the project configuration.** Authorized overrides update it;

@@ -139,8 +139,11 @@ workspace so the replay-execution log has an independently verifiable,
 append-only history; it does **not** require any remote, and local-only
 investigation is valid. Each replay entry records the local revision of its
 artifacts, and before appending a new entry the Agent verifies the existing log
-is an unmodified prefix of the recorded history. The Human User decides whether
-any remote may be read; no remote is written.
+is an unmodified prefix of the recorded history, except for verified,
+explicitly approved redaction-only corrections under core §2's **Controlled
+privacy remediation**. Record those corrections and their audit together in
+local version control; all other integrity checks remain required. The Human
+User decides whether any remote may be read; no remote is written.
 
 **`SEED-EXIT` conditions:**
 
@@ -335,20 +338,22 @@ honest about unknowns. The Agent announces completion and waits for your review.
 
 ## 4. Artifact locations
 
-**TWTTY as a plug-in.** The investigation `<project-folder>` is a dedicated
-`twtty/` subfolder inside the target repository, so that every TWTTY artifact
+**TWTTY as a plug-in.** Resolve the investigation `<project-folder>` under
+[core §2's artifact-root rules](../../core-twtty-methodology.md#starting-a-project):
+normally `twtty/` inside the target repository, or the selected named
+`twtty/reverse-engineering/` root. Every TWTTY artifact
 (`seed/`, `spec/`, `plan/`, `replay-execution/`, and `assessment/`) stays
 isolated under one folder and never interferes with the target's existing files
 (useful in brownfield and modernization scenarios). Reverse engineering produces
-no product or code, so nothing is written outside `twtty/`; the rest of the
+no product or code, so nothing is written outside the selected artifact root; the rest of the
 repository stays read-only. This is a layout convention only: it rewrites no
-path tokens, since every `<project-folder>/...` path resolves beneath `twtty/`.
+path tokens, since every `<project-folder>/...` path resolves beneath that root.
 
-All generated artifacts live under the `twtty/` folder. The target is the
+All generated artifacts live under the selected artifact root. The target is the
 repository that contains it — the investigation is limited to that repository's
-root folder. The `twtty/` subtree is the only path the investigation may write,
-and it MUST be excluded from the target-integrity baseline; every other path in
-the repository MUST remain unchanged.
+root folder. Only the approved artifact subtree may be written and excluded
+from the target-integrity baseline; every other path in the repository,
+including other lifecycles' `twtty/` subtrees, MUST remain unchanged.
 
 **Naming by scope.** The **baseline buildout** writes **unnumbered** artifacts (`spec/spec.md`, `plan/plan.md`, `replay-execution/execution-log.md`, `discovery-transcript.md`, `execution-diagram.md`); each **later Iteration** carries its generated iteration ID in the filename. References below to `spec-<iteration-id>.md` / `plan-<iteration-id>.md` / `<iteration-id>-*` denote the Iteration case; for the baseline buildout, substitute the unnumbered form.
 
@@ -419,8 +424,13 @@ Do not produce a custom validator, detector suite or methodology-only CI job:
 
 1. **Append-only replay history:** compare the replay log against its last
    committed revision in local version control and fail if any earlier entry
-   differs, is reordered, or is missing. Use native Git history/diffs and direct review,
-   retaining originals and appending corrections. This is an integrity check against
+   differs, is reordered, or is missing, except for the exact redaction-only changes
+   verified against explicit native Human approval and the core §2
+   `meta/privacy-remediation` audit. Ordinary factual corrections retain originals
+   and append new entries. Use native Git history/diffs and direct review;
+   incomplete remediation follows core §2's bounded recovery, never an automatic
+   integrity pass. Recheck affected assessment evidence under `3h` before closeout;
+   this exception grants no target or remote write. This is an integrity check against
    attributable local history, not a cryptographic tamper-proof guarantee, and
    the assessment MUST NOT claim stronger assurance than the runtime provides.
 2. **Artifact scope and target integrity:** fail if generated changes occur
