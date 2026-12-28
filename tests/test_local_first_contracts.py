@@ -422,6 +422,86 @@ class ProtocolContracts(unittest.TestCase):
                 self.assertIn("including extension-added controls and their gate checks", extension)
                 self.assertIn("rather than require the waived check to pass", extension)
 
+    def test_owner_policy_changes_and_admin_merges_are_explicit_and_review_only(self):
+        method = read(SDLC / "sdlc.md")
+        policy = " ".join(subsection(
+            method, "#### 7.2.1 Owner-directed repository policy and administrator merge"
+        ).split())
+        for requirement in (
+            "Distinguish configuring policy from using an already permitted bypass",
+            "An empty bypass list does not permit an administrator merge",
+            "actual policy-management permissions",
+            "Human and executing account are authorized for the exact change",
+            "obtain explicit native Human approval before configuration",
+            "mandatory organizational/provider controls",
+            "Do not remove protections wholesale, disable checks, or alter history protection",
+            "verify the resulting effective rules",
+            "restoration scope and authority",
+            "failed restoration escalates and blocks further reliance",
+            "Do not overwrite concurrent policy edits",
+            "not a blanket refusal",
+            "PR, target branch and full head revision",
+            "recheck effective policy and the executing account's bypass eligibility",
+            "every required CI check is successful for that head",
+            "not just the configured platform list",
+            "missing configuration or results are not a pass",
+            "Verify native check sources",
+            "required up-to-date/merge-queue conditions hold",
+            "no unresolved requested-changes review or thread remains",
+            "Do not waive failed, missing, stale or pending CI",
+            "another domain owner's required approval",
+            "Guard the mutation against a changed head",
+            "fresh merge approval",
+            "one merge only",
+            "plan requiring manual owner merge",
+            "required deployment authorization before merging",
+            "preserve environment reviewers",
+            "Review-bypass approval is not deployment approval",
+            "At the next ordinary evidence update, append `meta/control-exception`",
+            "waived, not passed",
+            "no new command, configuration layer or meta-entry type",
+            "Hotfix Scopes remain excluded",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, policy)
+        shared = subsection(method, "### 8.3 Multi-developer collaboration")
+        self.assertIn("sole review-bypass path", shared)
+        topology = subsection(method, "### 5.1 Execution mode and execution pattern")
+        self.assertIn("not an Autopilot or dispatch grant", topology)
+        execution = subsection(method, "## 9. Execution rules")
+        self.assertIn("all other bypasses remain prohibited", execution)
+        self.assertIn("never permits skipping CI, stage gates, external policy or deployment approvals",
+                      execution)
+        self.assertNotIn("use an administrator bypass to avoid those controls", execution)
+        for binding in ("devtools-config1.md", "devtools-config2.md"):
+            provider = read(SDLC / "config" / "devtools" / binding)
+            self.assertIn("#721-owner-directed-repository-policy-and-administrator-merge", provider)
+        self.assertIn("defines ten additional `meta/*` entries", method)
+
+    def test_admin_merge_audit_does_not_invalidate_final_head_approval(self):
+        method = read(SDLC / "sdlc.md")
+        policy = " ".join(subsection(
+            method, "#### 7.2.1 Owner-directed repository policy and administrator merge"
+        ).split())
+        for requirement in (
+            "before requesting the final-head merge approval",
+            "Preserve that approval in the accepted native Human source before merging",
+            "do not commit an approval receipt into the candidate after approving its head",
+            "Native approval and platform merge/check records are authoritative",
+            "audit is mandatory before scope closeout or further dependent lifecycle execution",
+            "If interrupted, recover those exact native records",
+            "without inventing approval, repeating the merge or authorizing another PR",
+            "missing/conflicting records escalate",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, policy)
+        record = next(line for line in method.splitlines()
+                      if line.startswith("- **`meta/control-exception`**"))
+        self.assertIn("final-head/native-approval recording sequence instead", record)
+        self.assertIn("does not establish platform authority or extend", record)
+        exceptions = subsection(method, "### 7.2 User-approved control exceptions")
+        self.assertIn("ordinary control exceptions still require their published record", exceptions)
+
     def test_discovery_delivery_defaults_and_local_provider_selection(self):
         config = read(SDLC / "config" / "default-config.md")
         profile = read(SDLC / "config" / "development" / "default.md")
