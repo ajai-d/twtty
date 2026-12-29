@@ -24,6 +24,8 @@ ecosystem; `devtools-config2.md` binds Azure DevOps as an alternative.
 Configuration specifics (workflow YAML, protection settings, GHAS toggles) evolve and are
 the AI Agent's responsibility to look up in current GitHub documentation.
 
+**Owner-directed policy changes and admin merges.** Follow [SDLC §7.2.1](../../sdlc.md#721-owner-directed-repository-policy-and-administrator-merge), not a general Autopilot grant or control-exception record. Inspect effective rulesets, inherited rules, bypass actors/modes and actual account permissions before promising or configuring a bypass. An empty bypass list is not admin eligibility. A supported review-only merge requires exact-head Human approval, all required checks green and preserved deployment approvals; use the native head-revision guard. Existing normal-stage publication rules below are not permission to change protections for onboarding. No disabling CI or higher-level policy bypass.
+
 ## How this devtools binding satisfies the TWTTY contract
 
 | Required control | How GitHub meets it | Escalate if |

@@ -23,6 +23,8 @@ ecosystem (`devtools-config1.md`).
 Configuration specifics (YAML pipelines, branch policies, Advanced Security toggles) are
 the AI Agent's responsibility to look up in current Azure DevOps documentation.
 
+**Owner-directed policy changes and admin merges.** Follow [SDLC §7.2.1](../../sdlc.md#721-owner-directed-repository-policy-and-administrator-merge). Verify effective branch/project policies and distinct permissions to edit policy and bypass it when completing a PR; do not assume GitHub's admin mechanism exists here. Use only a supported review-only route with exact-source-revision Human approval and a native revision guard, retaining every required build check and deployment approval. If the platform cannot preserve those constraints, escalate and use normal completion. No general Autopilot grant, control-exception record or onboarding step authorizes protection changes.
+
 ## How this devtools binding satisfies the TWTTY contract
 
 | Required control | How Azure DevOps meets it | Escalate if |
