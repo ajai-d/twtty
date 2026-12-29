@@ -126,6 +126,8 @@ native deployment outcome; connection behavior is assessed in the normal app run
 
 These rows define the control, not the tool; which product provides it is the bound provider's concern. CI is default for every development repository; CD/hosting rows apply only when cloud delivery is selected. A CI-free merge requires an explicit policy-permitted exception that does not waive stricter risk/policy controls. Missing CI blocks normal merge/promotion, not local work or PR creation.
 
+The sole administrator failed-CI merge exception is [SDLC §7.2.1](../../sdlc.md#721-owner-directed-repository-policy-and-administrator-merge): retain CI and this matrix's required controls, record exact-head approval for each named failure as waived, not passed, and require every other check. It does not waive an underlying stage-exit, acceptance or deployment obligation; any eligible TWTTY-control waiver requires its own §7.2 scope and evidence. Core, Hotfix and unwaivable external obligations remain unreduced.
+
 The cloud-independent prerequisite applies at every level with a cloud Runtime target.
 It uses the plan's applicable build/tests and static/offline IaC checks without target-cloud
 credentials or services; local feedback alone is not CI promotion evidence. It does not

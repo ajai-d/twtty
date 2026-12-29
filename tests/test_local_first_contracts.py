@@ -422,7 +422,7 @@ class ProtocolContracts(unittest.TestCase):
                 self.assertIn("including extension-added controls and their gate checks", extension)
                 self.assertIn("rather than require the waived check to pass", extension)
 
-    def test_owner_policy_changes_and_admin_merges_are_explicit_and_review_only(self):
+    def test_owner_policy_changes_and_admin_merges_are_explicit_and_scoped(self):
         method = read(SDLC / "sdlc.md")
         policy = " ".join(subsection(
             method, "#### 7.2.1 Owner-directed repository policy and administrator merge"
@@ -442,13 +442,13 @@ class ProtocolContracts(unittest.TestCase):
             "not a blanket refusal",
             "PR, target branch and full head revision",
             "recheck effective policy and the executing account's bypass eligibility",
-            "every required CI check is successful for that head",
+            "every required CI check has a current platform-accepted result with due verification completed except the explicitly approved named failures",
             "not just the configured platform list",
             "missing configuration or results are not a pass",
             "Verify native check sources",
             "required up-to-date/merge-queue conditions hold",
             "no unresolved requested-changes review or thread remains",
-            "Do not waive failed, missing, stale or pending CI",
+            "Missing, stale, pending, cancelled or skipped required verification",
             "another domain owner's required approval",
             "Guard the mutation against a changed head",
             "fresh merge approval",
@@ -456,7 +456,7 @@ class ProtocolContracts(unittest.TestCase):
             "plan requiring manual owner merge",
             "required deployment authorization before merging",
             "preserve environment reviewers",
-            "Review-bypass approval is not deployment approval",
+            "Review/CI-bypass approval is not deployment approval",
             "At the next ordinary evidence update, append `meta/control-exception`",
             "waived, not passed",
             "no new command, configuration layer or meta-entry type",
@@ -465,18 +465,107 @@ class ProtocolContracts(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, policy)
         shared = subsection(method, "### 8.3 Multi-developer collaboration")
-        self.assertIn("sole review-bypass path", shared)
+        self.assertIn("sole administrator review/failed-CI bypass path", shared)
+        self.assertIn("explicitly waived for that merge under §7.2.1, and the merge occurs",
+                      shared)
         topology = subsection(method, "### 5.1 Execution mode and execution pattern")
         self.assertIn("not an Autopilot or dispatch grant", topology)
         execution = subsection(method, "## 9. Execution rules")
         self.assertIn("all other bypasses remain prohibited", execution)
-        self.assertIn("never permits skipping CI, stage gates, external policy or deployment approvals",
+        self.assertIn("never permits disabling CI, waiving unnamed failures, skipping stage gates",
+                      execution)
+        self.assertIn("missing required verification and unwaivable external policies remain blocking",
                       execution)
         self.assertNotIn("use an administrator bypass to avoid those controls", execution)
         for binding in ("devtools-config1.md", "devtools-config2.md"):
             provider = read(SDLC / "config" / "devtools" / binding)
             self.assertIn("#721-owner-directed-repository-policy-and-administrator-merge", provider)
         self.assertIn("defines ten additional `meta/*` entries", method)
+
+    def test_new_project_protection_proposes_a_review_and_failed_ci_admin_override(self):
+        method = read(SDLC / "sdlc.md")
+        setup = " ".join(subsection(
+            method, "#### 7.1.5 Setup and repository controls"
+        ).split())
+        for requirement in (
+            "new project",
+            "MUST include an owner-approved administrator override",
+            "required reviews and named failed CI checks",
+            "platform permissions and governing policy permit",
+            "plain language",
+            "only after explicit Human approval",
+            "CI remains enabled with its required checks configured",
+            "history protections remain non-bypassable",
+            "not nonexistent requirements",
+            "Existing or inherited protection requires",
+            "setup approval never authorizes a merge",
+            "domain-owner, Hotfix and deployment constraints",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, setup)
+        github = read(SDLC / "config" / "devtools" / "devtools-config1.md")
+        for requirement in (
+            "review/required-CI rulesets",
+            "For pull requests only",
+            "separate effective rulesets with no bypass",
+            "bypass applies to its whole ruleset",
+            "Verify retained protections before enabling bypass actors",
+            "without a gap in their enforcement",
+            "Do not silently restructure existing rulesets",
+        ):
+            self.assertIn(requirement, github)
+        ado = read(SDLC / "config" / "devtools" / "devtools-config2.md")
+        self.assertIn("completion bypass covers all branch policies", ado)
+        self.assertIn("Verify retained protections before enabling bypass permissions", ado)
+        self.assertIn("retain normal completion and report the restriction", ado)
+
+    def test_failed_ci_merge_waivers_preserve_failures_and_other_gates(self):
+        method = read(SDLC / "sdlc.md")
+        policy = " ".join(subsection(
+            method, "#### 7.2.1 Owner-directed repository policy and administrator merge"
+        ).split())
+        for requirement in (
+            "naming the omitted review and each failed CI check to waive",
+            "inspect the current native failure/logs",
+            "cause or diagnostic uncertainty",
+            "compensating measures or none",
+            "never treat technical permission as approval to waive unnamed checks",
+            "Missing, stale, pending, cancelled or skipped required verification is not a failed-check waiver",
+            "failure that violates core obligations",
+            "new failure or changed failure evidence requires fresh informed approval",
+            "does not waive a stage-exit, acceptance or deployment check",
+            "Do not merge if its triggered deployment would bypass an unwaived failed check",
+            "original native failure/log references",
+            "do not claim waived reviews occurred or waived CI checks passed",
+            "Report actual completed reviews and successful non-waived checks accurately",
+            "Hotfix Scopes remain excluded from review and failed-CI waivers",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, policy)
+        record = next(line for line in method.splitlines()
+                      if line.startswith("- **`meta/control-exception`**"))
+        self.assertIn("waived failed CI checks with original failure evidence", record)
+        for profile in ("development", "risk-calibration"):
+            contents = read(SDLC / "config" / profile / "default.md")
+            self.assertIn("#721-owner-directed-repository-policy-and-administrator-merge",
+                          contents)
+        self.assertIn("all other bypasses remain prohibited",
+                      subsection(method, "## 9. Execution rules"))
+
+    def test_admin_merge_preserves_conditional_check_semantics(self):
+        policy = " ".join(subsection(
+            read(SDLC / "sdlc.md"),
+            "#### 7.2.1 Owner-directed repository policy and administrator merge"
+        ).split())
+        for requirement in (
+            "current platform-accepted result with due verification completed",
+            "conditional checks with platform-accepted skipped/neutral results need no waiver",
+            "when their verification is not due for the candidate",
+            "unrelated optional checks do not become merge requirements",
+            "skipped required verification is not a failed-check waiver and still blocks merge",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, policy)
 
     def test_admin_merge_audit_does_not_invalidate_final_head_approval(self):
         method = read(SDLC / "sdlc.md")

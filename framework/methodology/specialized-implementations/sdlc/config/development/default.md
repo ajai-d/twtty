@@ -60,6 +60,8 @@ and cost limits or an explicit no-cap decision.
 
 CI is configured/reused once per development repository with owner authorization. The workflow's actual required check names, branch protection/rulesets and review controls must agree; a pipeline alone does not protect main. CI may run without CD. Local work and PR creation remain possible during setup, but normal merge waits for required checks. CI-free merge is an explicit policy-permitted exception, not the default; never disable protections or report nonexistent checks as green.
 
+An owner-approved administrator merge may waive named failed CI checks only under [SDLC §7.2.1](../../sdlc.md#721-owner-directed-repository-policy-and-administrator-merge). CI stays configured and runs; missing, stale or pending required results are not waivers. Preserve original failure evidence, all non-waived checks, stage gates and separate deployment requirements.
+
 CD stays disabled unless requested/configured. Offer cloud CD at verified local-delivery closeout when absent and appropriate, not at every developer invocation. Reuse existing CI. Extending active work requires applicable SPEC/PLAN refinement; adding delivery after a closed scope is a new iteration. Handoff remains a separate optional operation, not a reason to create another development iteration.
 
 Personal secrets, identities, ports/project-instance values and credentials stay in ignored local settings/approved stores. Shared CI/CD settings change only as part of approved work, not merely because someone runs locally.
